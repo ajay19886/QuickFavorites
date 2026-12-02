@@ -1,33 +1,31 @@
 # QuickFavorites Windows release build kit
 
-Adds a Windows per-user installer build and a portable ZIP build.
-
-## Files
-- `.github/workflows/release-windows.yml`
-- `installer/QuickFavorites.iss`
+This adds a per-user Windows installer build and a portable ZIP build.
 
 ## Build
-1. Copy these two files into the matching paths in the repository.
-2. Commit and push to `main`.
-3. Open **Actions** → **Build QuickFavorites Windows releases** → **Run workflow**.
-4. Download the `QuickFavorites-Windows` artifact.
+1. Open **Actions** → **Build QuickFavorites Windows releases** → **Run workflow**.
+2. Download the `QuickFavorites-Windows` artifact.
 
 Outputs:
-- `QuickFavorites-Setup.exe` — Inno Setup installer with `PrivilegesRequired=lowest` (no elevation).
-- `QuickFavorites-Portable.zip` — bundle containing the existing script, launchers, docs, and sample menu.
+- `QuickFavorites-Setup.exe` — Inno Setup installer with `PrivilegesRequired=lowest`; it installs under `%USERPROFILE%\QuickFavorites` without requesting elevation.
+- `QuickFavorites-Portable.zip` — no-setup distribution bundle with the existing scripts, launchers, docs, license and sample menu.
 
 ## Installer behaviour
-The installer targets `%USERPROFILE%\\QuickFavorites`, preserving the existing installation convention. It creates Desktop and Start Menu shortcuts, then launches the original interactive `Install-QuickFavorites.ps1` so its sample menu, desktop shortcut and startup prompts remain intact. The uninstall hook invokes the existing uninstall flow, which prompts before deleting the user's favorites and settings. No forced pinning: after setup, right-click the taskbar/shortcut and use **Pin to taskbar** if Windows offers it.
+The installer creates a Start Menu shortcut and then runs the project's existing interactive `Install-QuickFavorites.ps1`. That script manages the sample menu, Desktop shortcut and optional Start with Windows preference. Existing favourites and settings are not overwritten by an update.
 
-No UAC bypass is used. The installer is per-user. Unsigned SmartScreen reputation warnings may still appear; those are separate from elevation prompts.
+During uninstall, the existing uninstall script runs in quiet mode to remove the startup registration and Desktop shortcut. User files not owned by Inno Setup (including the Menu folder and settings) are left in place. This is intentional data protection.
+
+Taskbar pinning is not forced. After install, pin the shortcut manually using Windows if the option is available.
+
+No UAC bypass is used. The setup is per-user. Because the installer is unsigned, SmartScreen reputation warnings may appear; that is separate from an elevation prompt.
 
 ## Portable ZIP
-This is a portable *distribution bundle* (no setup required); the application's existing data path remains `%USERPROFILE%\\QuickFavorites`. It is not an isolated USB mode.
+The ZIP does not run a setup process. QuickFavorites still uses its existing data location at `%USERPROFILE%\QuickFavorites`; this bundle is not an isolated USB mode.
 
-## Release
-After checking the build and testing installation/uninstallation, push a version tag:
+## Publish a permanent GitHub Release
+After building and testing both outputs, push a version tag, e.g.:
 ```powershell
 git tag v1.0.0
 git push origin v1.0.0
 ```
-The workflow attaches the two files to a GitHub Release.
+The workflow then attaches both files to a GitHub Release.
