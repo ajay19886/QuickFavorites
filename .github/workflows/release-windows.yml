@@ -23,6 +23,10 @@ jobs:
             "FavoritesMenu.ps1",
             "Start-QuickFavorites.bat",
             "Install-QuickFavorites.ps1",
+            "Install.bat",
+            "Uninstall.bat",
+            "README.md",
+            "LICENSE",
             "sample-menu"
           )
           foreach ($item in $required) {
@@ -39,20 +43,20 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $iscc = "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe"
-          if (-not (Test-Path $iscc)) { $iscc = "$env:ProgramFiles\\Inno Setup 6\\ISCC.exe" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "$env:ProgramFiles\Inno Setup 6\ISCC.exe" }
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found" }
-          & $iscc "installer\\QuickFavorites.iss"
+          & $iscc "installer\QuickFavorites.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build portable ZIP
         shell: pwsh
         run: |
-          $stage = "dist\\QuickFavorites-Portable"
+          $stage = "dist\QuickFavorites-Portable"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "FavoritesMenu.ps1","Start-QuickFavorites.bat","Install-QuickFavorites.ps1","Install.bat","Uninstall.bat","README.md","LICENSE" -Destination $stage
           if (Test-Path "sample-menu") { Copy-Item "sample-menu" -Destination $stage -Recurse }
-          Compress-Archive -Path "$stage\\*" -DestinationPath "dist\\QuickFavorites-Portable.zip" -Force
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\QuickFavorites-Portable.zip" -Force
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
