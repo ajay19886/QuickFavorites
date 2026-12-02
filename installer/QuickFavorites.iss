@@ -9,11 +9,11 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
-DefaultDirName={userprofile}\\QuickFavorites
+DefaultDirName={userprofile}\QuickFavorites
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
-OutputDir=..\\dist
+OutputDir=..\dist
 OutputBaseFilename=QuickFavorites-Setup
 Compression=lzma2
 SolidCompression=yes
@@ -24,21 +24,21 @@ RestartApplications=no
 Uninstallable=yes
 
 [Files]
-Source: "..\\FavoritesMenu.ps1"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\\Start-QuickFavorites.bat"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\\Install-QuickFavorites.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\FavoritesMenu.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Start-QuickFavorites.bat"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Install-QuickFavorites.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\sample-menu\*"; DestDir: "{app}\sample-menu"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\\QuickFavorites"; Filename: "{app}\\Start-QuickFavorites.bat"; WorkingDir: "{app}"
-Name: "{autodesktop}\\QuickFavorites"; Filename: "{app}\\Start-QuickFavorites.bat"; WorkingDir: "{app}"
+Name: "{autoprograms}\QuickFavorites"; Filename: "{app}\Start-QuickFavorites.bat"; WorkingDir: "{app}"
 
 [Run]
-; Run the EXISTING full installer interactively after files are copied. This retains its
-; sample-menu, shortcut and startup prompts and its current-user-only behaviour.
-Filename: "{sys}\\WindowsPowerShell\\v1.0\\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\\Install-QuickFavorites.ps1"""; StatusMsg: "Configuring QuickFavorites for this Windows account..."; Flags: postinstall
+; Keep the existing installer prompts and behaviour; the script creates the Desktop
+; shortcut only when the user agrees and asks separately about Start with Windows.
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-QuickFavorites.ps1"""; StatusMsg: "Configuring QuickFavorites for this Windows account..."; Flags: waituntilterminated
 
 [UninstallRun]
-; Same user-scoped cleanup and explicit data-deletion prompt as the existing project.
-Filename: "{sys}\\WindowsPowerShell\\v1.0\\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\\Install-QuickFavorites.ps1"" -Uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "QuickFavoritesCleanup"
+; Remove startup registration and Desktop shortcut without deleting user favorites/settings.
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-QuickFavorites.ps1"" -Uninstall -Quiet"; Flags: runhidden waituntilterminated; RunOnceId: "QuickFavoritesCleanup"
 
-; No UninstallDelete section: user data under {app} is retained unless user explicitly deletes it.
+; No UninstallDelete section: user-created Menu contents and settings are deliberately preserved.
