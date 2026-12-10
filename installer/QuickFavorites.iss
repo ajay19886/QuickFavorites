@@ -1,5 +1,5 @@
 #define MyAppName "QuickFavorites"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Ajay Naik"
 #define MyAppURL "https://github.com/ajay19886/QuickFavorites"
 

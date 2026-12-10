@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] - 2026-12-10
+## [1.2.0] - 2026-12-10
 
 ### Added
 - Built-in Quick Search for file and folder names in the configured Favorites folder or a selected local fixed drive.
