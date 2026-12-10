@@ -4,8 +4,9 @@
     Installs (or removes) QuickFavorites for the current user. No administrator rights needed.
 
 .DESCRIPTION
-    Install : copies the program files to %USERPROFILE%\QuickFavorites, optionally creates a sample
-              favorites menu, a desktop shortcut and "start with Windows", then starts the bar.
+    Install : lets the user choose the installation folder, remembers that location for future
+              updates/uninstall, optionally creates a sample favorites menu, a desktop shortcut
+              and "start with Windows", then starts the bar.
               Re-running it simply updates the program files. Your own Menu folder and settings are
               never overwritten or deleted by an install or update.
     Uninstall: stops the bar and removes the startup entry and desktop shortcut. It deletes your
