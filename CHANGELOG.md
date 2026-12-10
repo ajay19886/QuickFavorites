@@ -3,6 +3,7 @@
 ## [1.2.0] - 2026-12-10
 
 ### Added
+- Interactive installation-folder picker; the selected location is saved per user and reused for future updates and uninstall.
 - Built-in Quick Search for file and folder names in the configured Favorites folder or a selected local fixed drive.
 - Search results showing name, type and containing location, with double-click/Enter to open and a right-click action to open the containing folder.
 - Search cancellation, a two-character minimum query and a 300-result cap.
