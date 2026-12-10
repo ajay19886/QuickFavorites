@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="QuickFavorites - your favorite shortcuts, one click away (illustration)" width="100%">
+  <img src="docs/quickfavorites-showcase.svg" alt="QuickFavorites showcase: Favorites menu, right-click options and built-in Search window" width="100%">
 </p>
 
 <p align="center">
@@ -30,16 +30,12 @@ QuickFavorites is built with Windows PowerShell 5.1 and Windows Forms. It runs i
 - **No administrator rights:** Per-user installation and operation; no UAC elevation requested.
 - **Readable PowerShell source:** No compiled application binary is required to run the portable script.
 
-## Screenshots
+## Interface showcase
 
-> The menu and options images below show the existing launcher interface. A current Search-window screenshot will be added after the revised UI has been captured and verified on Windows.
-
-<p align="center">
-  <img src="docs/screenshots/menu.png" alt="Cascading favorites menu opening above the floating Desktop button (illustration)" width="85%">
-</p>
+The illustration below presents the three main QuickFavorites views: the cascading Favorites menu, the right-click options menu and the built-in Search window. Folder names and search results are illustrative examples.
 
 <p align="center">
-  <img src="docs/screenshots/options.png" alt="Right-click options: open folder, lock position, reset position, start with Windows, exit (illustration)" width="60%">
+  <img src="docs/quickfavorites-showcase.svg" alt="QuickFavorites interface showcase with Favorites menu, options menu and Search window" width="100%">
 </p>
 
 ## Quick start

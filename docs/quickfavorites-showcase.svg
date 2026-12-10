@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024" role="img" aria-labelledby="title desc">
+<title id="title">QuickFavorites Windows 11 interface showcase</title>
+<desc id="desc">Concept illustration showing the QuickFavorites cascading menu, right-click options and file search window on a clean blue Windows-style background.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e8f5ff"/><stop offset=".48" stop-color="#1685e8"/><stop offset="1" stop-color="#0752a5"/></linearGradient>
+ <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#1d3548"/><stop offset="1" stop-color="#102334"/></linearGradient>
+ <linearGradient id="bar" x2="0" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#dce5ee"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".32"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+ .ui{font-family:'Segoe UI',Arial,sans-serif;fill:#f7fbff}.small{font-size:20px}.menu{font-size:24px}.label{font-size:27px;font-weight:700;fill:white}.muted{fill:#c7d5e1;font-size:18px}.head{font-size:23px;fill:#152333}.table{font-size:20px;fill:#f7fbff}
+ </style>
+</defs>
+<rect width="1536" height="1024" fill="url(#bg)"/>
+<path d="M0 610 C260 410 350 780 640 490 S1120 280 1536 510 L1536 1024 L0 1024Z" fill="#58b7ff" opacity=".24"/>
+<path d="M0 760 C300 560 420 940 790 630 S1260 490 1536 710 L1536 1024 L0 1024Z" fill="#003f91" opacity=".25"/>
+<path d="M170 0 C400 150 550 80 760 240 S1120 360 1450 130" fill="none" stroke="#d7f1ff" stroke-width="7" opacity=".25"/>
+<!-- Favorites menu -->
+<g filter="url(#shadow)">
+ <rect x="80" y="42" width="590" height="370" rx="15" fill="url(#panel)" stroke="#7895aa" stroke-width="2"/>
+ <g class="ui menu">
+  <g fill="#ffca42"><path d="M112 78h23l8 8h26v27h-57z"/><path d="M112 135h23l8 8h26v27h-57z"/><path d="M112 192h23l8 8h26v27h-57z"/><path d="M112 249h23l8 8h26v27h-57z"/><path d="M112 306h23l8 8h26v27h-57z"/></g>
+  <text x="190" y="103">01 - Project Documents</text><text x="190" y="160">02 - QA-QC Templates</text><text x="190" y="217">03 - Client Correspondence</text><text x="190" y="274">04 - Reports &amp; Dashboards</text><text x="190" y="331">05 - Reference Standards</text>
+  <text x="620" y="103">›</text><text x="620" y="160">›</text><text x="620" y="217">›</text><text x="620" y="274">›</text><text x="620" y="331">›</text>
+ </g>
+ <path d="M108 360h534" stroke="#526c80"/><text x="135" y="393" class="ui menu">Desktop  »</text>
+</g>
+<!-- Context menu -->
+<g filter="url(#shadow)">
+ <rect x="800" y="42" width="650" height="370" rx="15" fill="url(#panel)" stroke="#7895aa" stroke-width="2"/>
+ <rect x="802" y="288" width="646" height="48" fill="#155da5" opacity=".9"/>
+ <g class="ui menu">
+  <text x="840" y="91">▣</text><text x="890" y="91">Show favorites menu</text><text x="1200" y="91" class="small">Ctrl + Alt + Shift + M</text>
+  <text x="840" y="139">⌕</text><text x="890" y="139">Search files...</text><text x="1200" y="139" class="small">Ctrl + Alt + Shift + F</text>
+  <text x="840" y="187">▰</text><text x="890" y="187">Open favorites folder</text><text x="1200" y="187" class="small">Ctrl + Alt + Shift + O</text>
+  <text x="840" y="235">⚙</text><text x="890" y="235">Set favorites folder...</text><text x="1200" y="235" class="small">Ctrl + Alt + Shift + P</text>
+  <text x="840" y="283">▣</text><text x="890" y="283">Lock position</text><text x="1200" y="283" class="small">Ctrl + Alt + Shift + L</text>
+  <text x="840" y="331">↻</text><text x="890" y="331">Reset position</text><text x="1200" y="331" class="small">Ctrl + Alt + Shift + R</text>
+  <text x="890" y="379">✓  Start with Windows</text><text x="1200" y="379" class="small">Ctrl + Alt + Shift + W</text>
+ </g>
+</g>
+<g>
+ <rect x="280" y="430" width="390" height="48" rx="24" fill="#073b70" stroke="#fff" stroke-width="2"/><text x="475" y="462" text-anchor="middle" class="label">Favorites Menu</text>
+ <rect x="920" y="430" width="450" height="48" rx="24" fill="#073b70" stroke="#fff" stroke-width="2"/><text x="1145" y="462" text-anchor="middle" class="label">Right-Click Options Menu</text>
+</g>
+<!-- Search window -->
+<g filter="url(#shadow)">
+ <rect x="115" y="515" width="1305" height="440" rx="17" fill="url(#panel)" stroke="#9aabb9" stroke-width="2"/>
+ <path d="M132 515h1271a17 17 0 0 1 17 17v42H115v-42a17 17 0 0 1 17-17z" fill="url(#bar)"/>
+ <rect x="137" y="531" width="23" height="23" rx="4" fill="#1682d4"/><rect x="141" y="535" width="7" height="7" fill="#ffd64a"/><rect x="150" y="535" width="7" height="7" fill="#39a96b"/><rect x="141" y="544" width="7" height="7" fill="#39a96b"/><rect x="150" y="544" width="7" height="7" fill="#ffd64a"/>
+ <text x="176" y="552" class="head">QuickFavorites Search</text><text x="1295" y="552" class="head">—　□　×</text>
+ <rect x="145" y="580" width="620" height="42" rx="4" fill="#142b3e" stroke="#8097a9"/><text x="164" y="608" class="ui small">⌕　Inspection</text>
+ <rect x="778" y="580" width="255" height="42" fill="#142b3e" stroke="#8097a9"/><text x="794" y="608" class="ui small">Favorites folder　⌄</text>
+ <rect x="1050" y="580" width="138" height="42" rx="5" fill="#0878d1" stroke="#79c4ff"/><text x="1119" y="608" text-anchor="middle" class="ui small">Search</text>
+ <text x="150" y="651" class="muted">Enter part of a file or folder name. Double-click to open; right-click for its location.</text>
+ <rect x="145" y="669" width="1245" height="38" fill="#f1f4f7"/><text x="158" y="695" class="head">Name</text><text x="535" y="695" class="head">Type</text><text x="835" y="695" class="head">Location</text>
+ <g class="table">
+  <rect x="146" y="708" width="1243" height="42" fill="#31536b"/><text x="160" y="736">📁　Inspection_Reports</text><text x="535" y="736">File folder</text><text x="835" y="736">D:\Projects\QAQC\Inspection_Reports</text>
+  <text x="160" y="779">▣　Inspection_Checklist.xlsx</text><text x="535" y="779">Excel Worksheet</text><text x="835" y="779">D:\Projects\QAQC\Templates</text>
+  <text x="160" y="822">▣　Inspection_Procedure.pdf</text><text x="535" y="822">PDF Document</text><text x="835" y="822">D:\Projects\QAQC\Procedures</text>
+  <text x="160" y="865">▣　Inspection_Summary.docx</text><text x="535" y="865">Word Document</text><text x="835" y="865">D:\Projects\QAQC\Reports</text>
+ </g>
+ <path d="M145 890h1245" stroke="#5c7182"/>
+ <text x="150" y="927" class="ui small">4 item(s) found for "Inspection"</text>
+ <rect x="1215" y="901" width="160" height="38" fill="#19364c" stroke="#9bb0c0"/><text x="1295" y="927" text-anchor="middle" class="ui small">Cancel Search</text>
+</g>
+<text x="768" y="995" text-anchor="middle" class="ui small" opacity=".95">QUICKFAVORITES  •  FOLDER-DRIVEN LAUNCHER  •  BUILT-IN FILE SEARCH</text>
+</svg>
