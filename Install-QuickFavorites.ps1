@@ -27,6 +27,10 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $src      = $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($src)) {
+    Write-Host 'Please run this installer from its saved .ps1 file (not pasted into a console).' -ForegroundColor Red
+    exit 1
+}
 $target   = Join-Path $env:USERPROFILE 'QuickFavorites'
 $menuDir  = Join-Path $target 'Menu'
 $runKey   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
@@ -34,24 +38,18 @@ $runName  = 'QuickFavoritesBar'
 $lnkPath  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'QuickFavorites.lnk'
 $appFiles = 'FavoritesMenu.ps1', 'Start-QuickFavorites.bat', 'Install-QuickFavorites.ps1'
 
-# On Windows 11 the bar is started through a headless console host, so no Windows Terminal tab or
-# taskbar icon appears (and nothing can be closed by accident). Older Windows uses a hidden window.
+# Start the installed app using a hidden Windows PowerShell process; no administrator rights required.
 function Get-StartupCommand {
     $file = Join-Path $target 'FavoritesMenu.ps1'
-    if ([Environment]::OSVersion.Version.Build -ge 22000) {
-        return ('conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "{0}" -Detached' -f $file)
-    }
-    return ('powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{0}" -Detached' -f $file)
+    $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    return ('"{0}" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{1}" -Detached' -f $ps, $file)
 }
 
 function Start-Bar {
-    $file   = Join-Path $target 'FavoritesMenu.ps1'
-    $psArgs = '-NoProfile -ExecutionPolicy Bypass -STA -File "{0}" -Detached' -f $file
-    if ([Environment]::OSVersion.Version.Build -ge 22000) {
-        Start-Process -FilePath 'conhost.exe' -ArgumentList "--headless powershell.exe $psArgs"
-    } else {
-        Start-Process -FilePath 'powershell.exe' -ArgumentList $psArgs -WindowStyle Hidden
-    }
+    $file = Join-Path $target 'FavoritesMenu.ps1'
+    $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $psArgs = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{0}" -Detached' -f $file
+    Start-Process -FilePath $ps -ArgumentList $psArgs -WindowStyle Hidden
 }
 
 # ---------------------------------------------------------------------------
@@ -182,17 +180,22 @@ function Install-App {
         }
     }
 
-    # Desktop shortcut
-    if (Read-YesNo 'Create a desktop shortcut to start QuickFavorites?' $true) {
+    # Quiet updates preserve the existing desktop-shortcut state; they do not create one.
+    $shortcutExists = Test-Path -LiteralPath $lnkPath
+    $createShortcut = if ($Quiet) { $shortcutExists } else { Read-YesNo 'Create a desktop shortcut to start QuickFavorites?' $true }
+    if ($createShortcut) {
+        # Recreate the shortcut during interactive installs/updates so stale targets are repaired.
         New-Shortcut -Path $lnkPath -Target (Join-Path $target 'Start-QuickFavorites.bat') `
                      -WorkingDirectory $target -WindowStyle 7 -Description 'Start QuickFavorites'
-        Write-Host 'Desktop shortcut created.' -ForegroundColor Green
+        Write-Host $(if ($shortcutExists) { 'Desktop shortcut repaired/updated.' } else { 'Desktop shortcut created.' }) -ForegroundColor Green
     }
 
-    # Start with Windows (an existing entry is simply repointed to the installed copy)
+    # Quiet updates preserve whether autostart was already enabled; interactive installs ask.
     $existing = Get-ItemProperty -Path $runKey -Name $runName -ErrorAction SilentlyContinue
-    if ($existing -or (-not $Quiet -and (Read-YesNo 'Start QuickFavorites automatically when you sign in to Windows?' $true))) {
-        Set-ItemProperty -Path $runKey -Name $runName -Value (Get-StartupCommand)
+    $enableStartup = if ($Quiet) { [bool]$existing } else { ([bool]$existing -or (Read-YesNo 'Start QuickFavorites automatically when you sign in to Windows?' $true)) }
+    if ($enableStartup) {
+        New-Item -Path $runKey -Force | Out-Null
+        Set-ItemProperty -Path $runKey -Name $runName -Value (Get-StartupCommand) -Type String
         Write-Host 'Start with Windows is on.' -ForegroundColor Green
     }
 
@@ -203,6 +206,16 @@ function Install-App {
     Write-Host 'Done! Look for the "Desktop >>" button just above the taskbar.' -ForegroundColor Cyan
     Write-Host 'Tip: right-click the button for options. To start it again later, use the desktop shortcut or'
     Write-Host "     $target\Start-QuickFavorites.bat"
+    Write-Host 'Keyboard shortcuts:'
+    Write-Host '  Ctrl+Alt+Shift+M  Show favorites menu'
+    Write-Host '  Ctrl+Alt+Shift+F  Open Quick Search'
+    Write-Host '  Ctrl+Alt+Shift+O  Open favorites folder in File Explorer'
+    Write-Host '  Ctrl+Alt+Shift+P  Set favorites folder (use existing folder as-is)'
+    Write-Host '  Ctrl+Alt+Shift+L  Lock/unlock launcher position'
+    Write-Host '  Ctrl+Alt+Shift+R  Reset launcher position'
+    Write-Host '  Ctrl+Alt+Shift+W  Toggle Start with Windows'
+    Write-Host '  Ctrl+Alt+Shift+X  Exit QuickFavorites'
+    Write-Host "Diagnostics log: $target\QuickFavorites.log"
 }
 
 # ---------------------------------------------------------------------------
