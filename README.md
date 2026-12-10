@@ -44,14 +44,15 @@ The illustration below presents the three main QuickFavorites views: the cascadi
 
 1. Download the latest ZIP from the [Releases page](../../releases) (or **Code > Download ZIP**).
 2. Right-click the ZIP, choose **Properties**, tick **Unblock** if you see it, click OK - *then* extract it (it creates a folder named `QuickFavorites`).
-3. Double-click **`Install.bat`** and answer a few yes/no questions (just press **Enter** for Yes):
+3. Double-click **`Install.bat`**. In the folder picker, choose the exact installation folder (for example, `D:\QuickFavorites` or `C:\Users\YourName\QuickFavorites`). You can create a new folder from the picker.
+4. Answer the setup questions (just press **Enter** for Yes):
    - create a **sample favorites menu** (folders, Notepad, Calculator, sample documents and web links) so you can try it immediately
    - create a **desktop shortcut**
    - start with Windows
-4. The **Desktop »** button appears just above the taskbar. Click it.
-5. Right-click the button, choose **Open favorites folder**, and replace the samples with your own shortcuts.
+5. The **Desktop »** button appears just above the taskbar. Click it.
+6. Right-click the button, choose **Open favorites folder**, and replace the samples with your own shortcuts.
 
-The installer copies the program to `%USERPROFILE%\QuickFavorites\`, so Start-with-Windows keeps working even if you delete the download. Re-run `Install.bat` any time to **update** - your own favorites and settings are never overwritten.
+The installer remembers your selected installation folder in the current user's registry, so later updates use the same location and Start-with-Windows points to the correct script. Re-run `Install.bat` any time to **update** - your own favorites and settings are never overwritten.
 
 To start it again after you choose **Exit**, use the desktop shortcut or double-click `Start-QuickFavorites.bat`.
 
@@ -144,8 +145,9 @@ QuickFavorites' angle: you can *see* it on your desktop, move it where you want,
 
 | What | Location |
 | --- | --- |
-| Your shortcuts | `%USERPROFILE%\QuickFavorites\Menu` |
-| Settings (position, lock) | `%USERPROFILE%\QuickFavorites\settings.json` |
+| Your shortcuts | `<installation folder>\Menu` |
+| Settings (position, lock) | `<installation folder>\settings.json` |
+| Saved installation folder | `HKCU\Software\QuickFavorites\InstallPath` |
 | Optional autostart | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, value `QuickFavoritesBar` |
 
 The script makes **no network connections**. Please do not commit your own shortcuts or `settings.json` to this repository.
