@@ -11,24 +11,28 @@
 
 # QuickFavorites
 
-**Bring your favorite shortcuts back to Windows 11 - one click, no admin rights.**
+**A floating favorites launcher for Windows 10 and 11 — with cascading menus and built-in file search.**
 
-Windows 11 removed the classic taskbar toolbars. QuickFavorites puts a small, draggable **Desktop »** button on your screen. Click it and a cascading menu of your favorite folders, files, apps and shortcuts opens - built from one ordinary folder you control.
+Windows 11 removed the classic taskbar toolbars. QuickFavorites brings back a fast, folder-driven launcher: a small, draggable **Desktop »** button opens a cascading menu of your favorite folders, files, applications and shortcuts.
 
-The core is a single, readable PowerShell script. Run it on its own, or use the optional one-click installer.
+It also includes **Quick Search**, which finds files and folders by name in the configured Favorites folder or a selected local fixed drive. You can choose an existing Favorites folder and use it directly. Changing the folder does not copy, move, overwrite or delete its contents.
 
-## Why you might like it
+QuickFavorites is built with Windows PowerShell 5.1 and Windows Forms. It runs in the current user's session and does not require administrator rights.
 
-- **No administrator rights.** Runs in your normal user session. It never asks for UAC elevation.
-- **No installer required.** The single `.ps1` file runs on its own (an optional one-click installer is included). There is no background service - exit it from its right-click menu and it is gone.
-- **Floating and draggable.** Put it wherever you like, lock it in place, and it remembers the position.
-- **Your folder is the menu.** Drop a shortcut in, and it appears. Sub-folders become cascading menus, with real Windows icons.
-- **Readable and auditable.** No compiled binary - you can read every line before you run it.
-- **Considerate.** Hides itself during full-screen apps and presentations, tries to stay on-screen after monitor changes, and never starts twice.
+## Highlights
+
+- **Floating launcher:** Move the Desktop » button, lock its position, or reset it.
+- **Cascading favorites menu:** Organize shortcuts, files, applications and folders with ordinary folders and subfolders.
+- **Built-in Quick Search:** Search filenames and folder names in Favorites or a selected local fixed drive.
+- **Use-as-is folder selection:** Choose an existing folder directly. There are no Copy or Move migration options.
+- **Keyboard shortcuts:** Open the menu, search, select the Favorites folder, lock/reset position, toggle startup and exit.
+- **Multi-monitor recovery:** Saves the preferred display and position and attempts to recover after display changes.
+- **No administrator rights:** Per-user installation and operation; no UAC elevation requested.
+- **Readable PowerShell source:** No compiled application binary is required to run the portable script.
 
 ## Screenshots
 
-> The images below are **illustrations** of the interface. Real screenshots are welcome - see [Contributing](#contributing).
+> The menu and options images below show the existing launcher interface. A current Search-window screenshot will be added after the revised UI has been captured and verified on Windows.
 
 <p align="center">
   <img src="docs/screenshots/menu.png" alt="Cascading favorites menu opening above the floating Desktop button (illustration)" width="85%">
@@ -79,19 +83,41 @@ The script starts itself in a separate hidden process, so closing any window you
 
 | Feature | Details |
 | --- | --- |
-| One-click installer | `Install.bat` installs or updates for the current user, with an optional sample menu, desktop shortcut and autostart |
-| Folder-driven menu | Shortcuts, files, apps and folders from `%USERPROFILE%\QuickFavorites\Menu` |
-| Windows icons | The same icons Explorer shows, cached for speed |
-| Lazy sub-menus | Sub-folders load when opened, so big or looping folder trees stay fast |
-| Draggable and lockable | Drag threshold prevents accidental moves; position saved per user |
-| Monitor and DPI handling | Keeps the bar on a visible screen after monitor changes (best-effort; docking and undocking have had limited testing). System-level DPI awareness |
-| Open folders directly | Double-click or right-click a folder in the menu to open it in Explorer |
-| Right-click options | Open folder, Lock position, Reset position, Start with Windows, Exit |
-| Full-screen friendly | Hides during full-screen apps and presentations (best-effort detection) |
-| Single instance | Starting it twice does not stack two bars |
-| Dark theme | Dropdowns, arrows and check marks match the bar |
-| Visible errors | A folder that cannot be opened shows a greyed "(can't open this folder)" item |
-| Startup check | Detects an existing Startup-folder shortcut so it never launches twice |
+| Floating Desktop » button | Small, draggable, always-on-top launcher |
+| Folder-driven cascading menu | Displays shortcuts, files, applications and subfolders from the selected Favorites folder |
+| Use-as-is Favorites folder | Select an existing folder. Changing the folder does not copy, move, overwrite or delete its contents |
+| Quick Search | Search by file or folder name in the configured Favorites folder or a selected local fixed drive |
+| Search results | Shows name, type and containing location; double-click or press Enter to open |
+| Search context menu | Right-click a result to open its containing folder and select the item |
+| Search limits | Requires at least two characters; displays up to 300 matches; protected folders may be skipped |
+| Search cancellation | Cancel an active search or close the Search window |
+| Windows Shell icons | Uses Windows icons for menu items, cached for responsiveness |
+| Lazy sub-menus | Subfolders load when opened |
+| Draggable and lockable | Position is saved; Lock position prevents accidental movement |
+| Monitor recovery | Remembers the preferred display and attempts to restore the launcher after display changes |
+| Startup option | Current-user Windows startup entry; no administrator rights required |
+| Single instance | Prevents multiple copies of the launcher from stacking |
+| Dark interface | Dark-themed launcher, menus and Search window |
+| Diagnostics | Writes `QuickFavorites.log` beside the running script |
+
+## Keyboard shortcuts
+
+All global shortcuts use **Ctrl + Alt + Shift**.
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl + Alt + Shift + M` | Show the Favorites menu |
+| `Ctrl + Alt + Shift + F` | Open Quick Search |
+| `Ctrl + Alt + Shift + O` | Open the configured Favorites folder in File Explorer |
+| `Ctrl + Alt + Shift + P` | Choose an existing Favorites folder (use as-is) |
+| `Ctrl + Alt + Shift + L` | Lock or unlock launcher position |
+| `Ctrl + Alt + Shift + R` | Reset launcher position |
+| `Ctrl + Alt + Shift + W` | Toggle Start with Windows |
+| `Ctrl + Alt + Shift + X` | Exit QuickFavorites |
+
+## Search scope and limits
+
+Quick Search matches **file and folder names only**; it does not search inside document contents. The scope selector offers the configured Favorites folder and available local fixed drives. Network locations and removable drives are not included in the local fixed-drive list. The search requires at least two characters and shows up to 300 matches.
 
 ## How it compares
 
@@ -109,12 +135,14 @@ QuickFavorites' angle: you can *see* it on your desktop, move it where you want,
 
 ## Using it
 
-- **Left-click** the button to open your favorites.
-- **Drag** the button to move it. Use **Lock position** to stop accidental moves.
-- **Right-click** the button for options.
-- **Open a folder instead of drilling down:** double-click or right-click a folder in the menu to open it in Explorer.
-- Organize favorites with sub-folders. Folders sort first, with natural number order (2 before 10).
-- Hidden and system files such as `desktop.ini` are not shown.
+- **Left-click** the Desktop » button to open your favorites.
+- **Drag** the button to move it. Use **Lock position** to prevent accidental movement.
+- **Right-click** the button for launcher options.
+- Organize favorites using subfolders. Folders sort first, with natural number order (2 before 10).
+- **Search:** press `Ctrl + Alt + Shift + F`, enter at least two characters, and select Favorites folder or a local fixed drive. Double-click a result to open it; right-click to open its containing folder.
+- **Change Favorites folder:** press `Ctrl + Alt + Shift + P` or choose **Set favorites folder** from the right-click menu. The selected folder is used as-is.
+
+**Folder selection is Use-as-is only.** QuickFavorites does not provide Copy or Move migration choices and does not copy, move, overwrite or delete the selected folder's contents when changing the Favorites location.
 
 ## Where things are stored
 
@@ -134,18 +162,14 @@ Prefer to do it by hand? Right-click the bar, untick **Start with Windows**, cho
 
 ## Known limitations
 
-- **Unsigned script.** Windows SmartScreen or antivirus tools may warn about it. Read the code, and use the Unblock step above.
-- **Compiled helper code.** At start-up the script compiles a small piece of C# in memory (`Add-Type`) for icons, DPI and window handling. Some security products flag this on any script.
-- **Full-screen detection is best-effort.** It uses the Windows `SHQueryUserNotificationState` API, which does not recognise every borderless full-screen window.
-- **DPI:** system-level awareness only, not per-monitor. Moving the bar between monitors with different scaling may look slightly blurry.
-- **Folder icons** are the standard Windows folder icon; custom per-folder icons are not shown.
-- Built for **Windows PowerShell 5.1**. PowerShell 7 has not been tested.
-- **Hidden launch on Windows 11** uses `conhost.exe --headless`, a switch Microsoft does not document, so it could change in a future Windows version. On Windows 10 a normal hidden window is used instead.
-- **Limited testing.** Tested by the author on Windows 11. Multi-monitor, docking/undocking and different scaling setups have not been tested extensively - reports from other setups are very welcome.
-
-## Ideas (not promises)
-
-Keyboard shortcut to open the menu, configurable favorites folder and bar size, per-monitor DPI, shortcut search. Open an issue if one of these matters to you.
+- **Unsigned scripts:** SmartScreen or antivirus software may show a warning. Review the source and follow your organization's security policy.
+- **PowerShell requirement:** Built for Windows PowerShell 5.1. PowerShell 7 has not been validated.
+- **Filename search only:** Quick Search does not index document contents.
+- **Search result cap:** Search displays up to 300 matches.
+- **Permissions:** Windows-protected or inaccessible folders may be skipped.
+- **Drive scope:** Drive-wide search is limited to available local fixed drives.
+- **Display variations:** Monitor recovery depends on Windows display enumeration and configuration. Docking stations, monitor arrangements and DPI combinations can behave differently.
+- **Endpoint controls:** Organization-managed security policies may block PowerShell scripts or global keyboard hooks.
 
 ## Contributing
 
