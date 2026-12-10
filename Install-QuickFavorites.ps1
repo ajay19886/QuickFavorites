@@ -31,9 +31,15 @@ if ([string]::IsNullOrWhiteSpace($src)) {
     Write-Host 'Please run this installer from its saved .ps1 file (not pasted into a console).' -ForegroundColor Red
     exit 1
 }
-$target   = Join-Path $env:USERPROFILE 'QuickFavorites'
-$menuDir  = Join-Path $target 'Menu'
+$installKey = 'HKCU:\Software\QuickFavorites'
 $runKey   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$storedInstall = Get-ItemProperty -Path $installKey -Name 'InstallPath' -ErrorAction SilentlyContinue
+$target = if ($storedInstall -and -not [string]::IsNullOrWhiteSpace($storedInstall.InstallPath)) {
+    [Environment]::ExpandEnvironmentVariables([string]$storedInstall.InstallPath)
+} else {
+    Join-Path $env:USERPROFILE 'QuickFavorites'
+}
+$menuDir  = Join-Path $target 'Menu'
 $runName  = 'QuickFavoritesBar'
 $lnkPath  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'QuickFavorites.lnk'
 $appFiles = 'FavoritesMenu.ps1', 'Start-QuickFavorites.bat', 'Install-QuickFavorites.ps1'
@@ -64,6 +70,37 @@ function Read-YesNo {
         if ($answer -eq '')               { return $Default }
         if ($answer -in 'y', 'yes')       { return $true }
         if ($answer -in 'n', 'no')        { return $false }
+    }
+}
+
+function Select-InstallFolder {
+    Add-Type -AssemblyName System.Windows.Forms
+
+    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dialog.Description = 'Choose the folder where QuickFavorites should be installed. You can create a new folder here.'
+    $dialog.ShowNewFolderButton = $true
+    $initial = if (Test-Path -LiteralPath $target -PathType Container) { $target } else { $env:USERPROFILE }
+    $dialog.SelectedPath = $initial
+
+    try {
+        $result = $dialog.ShowDialog()
+        if ($result -ne [System.Windows.Forms.DialogResult]::OK) {
+            throw 'Installation cancelled. No files were changed.'
+        }
+
+        $chosen = [System.IO.Path]::GetFullPath($dialog.SelectedPath).TrimEnd('\')
+        $root = [System.IO.Path]::GetPathRoot($chosen).TrimEnd('\')
+        if ([string]::IsNullOrWhiteSpace($chosen) -or $chosen -eq $root) {
+            throw 'Please select a folder below the drive root, not the drive root itself.'
+        }
+
+        $sourcePath = [System.IO.Path]::GetFullPath($src).TrimEnd('\')
+        if ($chosen.Equals($sourcePath, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw 'The installation folder cannot be the extracted download/source folder. Choose a separate folder.'
+        }
+        return $chosen
+    } finally {
+        $dialog.Dispose()
     }
 }
 
@@ -151,6 +188,11 @@ function Install-App {
         }
     }
 
+    if (-not $Quiet) {
+        $target = Select-InstallFolder
+        $menuDir = Join-Path $target 'Menu'
+    }
+
     Write-Host ''
     Write-Host 'QuickFavorites installer' -ForegroundColor Cyan
     Write-Host "Install folder: $target"
@@ -166,6 +208,8 @@ function Install-App {
         }
     }
     Get-ChildItem -LiteralPath $target -File | Unblock-File -ErrorAction SilentlyContinue
+    New-Item -Path $installKey -Force | Out-Null
+    Set-ItemProperty -Path $installKey -Name 'InstallPath' -Value $target -Type String
     Write-Host 'Program files installed (existing favorites and settings were not touched).' -ForegroundColor Green
 
     # Sample menu - only offered when there are no favorites yet
@@ -216,6 +260,7 @@ function Install-App {
     Write-Host '  Ctrl+Alt+Shift+W  Toggle Start with Windows'
     Write-Host '  Ctrl+Alt+Shift+X  Exit QuickFavorites'
     Write-Host "Diagnostics log: $target\QuickFavorites.log"
+    Write-Host "Install location is saved for future updates: $installKey\InstallPath"
 }
 
 # ---------------------------------------------------------------------------
@@ -244,6 +289,7 @@ function Uninstall-App {
             Write-Host "Kept $target (your favorites and settings)."
         }
     }
+    Remove-ItemProperty -Path $installKey -Name 'InstallPath' -ErrorAction SilentlyContinue
     Write-Host 'Done.'
 }
 
