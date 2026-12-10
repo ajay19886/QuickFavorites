@@ -1,0 +1,9 @@
+# Local build output and binary packages
+dist/
+*.exe
+*.zip
+*.7z
+
+# User-specific runtime settings and logs
+settings.json
+QuickFavorites.log
