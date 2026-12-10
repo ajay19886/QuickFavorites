@@ -1,5 +1,24 @@
 # Changelog
 
+## [Unreleased] - 2026-12-10
+
+### Added
+- Built-in Quick Search for file and folder names in the configured Favorites folder or a selected local fixed drive.
+- Search results showing name, type and containing location, with double-click/Enter to open and a right-click action to open the containing folder.
+- Search cancellation, a two-character minimum query and a 300-result cap.
+- Global keyboard shortcuts for menu display, Search, Favorites folder selection, position lock/reset, startup toggle and exit.
+- Direct Favorites folder selection using the chosen folder as-is.
+
+### Changed
+- Favorites folder selection is now Use-as-is only; Copy and Move migration choices have been removed.
+- Search window layout uses responsive docked controls and dynamically sized result columns.
+- Launcher position recovery now records the preferred monitor and attempts restoration after display changes.
+- Installer console help and project documentation updated for the current feature set and shortcut map.
+
+### Notes
+- Search matches filenames and folder names only; it does not index document contents.
+- Drive-wide search is limited to available local fixed drives and displays up to 300 results.
+
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project uses [Semantic Versioning](https://semver.org/).
 
