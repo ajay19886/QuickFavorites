@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.1] - 2026-12-10
+
+### Fixed
+- After signing in to Windows 11 a blank PowerShell window could stay open, and closing it also closed the bar. Cause: `powershell.exe -WindowStyle Hidden` can only hide its console after Windows has created it, which Windows Terminal (the default terminal on Windows 11) does not honour. `FavoritesMenu.ps1` now always restarts itself as a process with no console window (CREATE_NO_WINDOW) and exits, so this is fixed for every launch path - startup entry, shortcut, `.bat` and Win+R - even before the installer is re-run.
+- The installer additionally builds a tiny windowless launcher (`QuickFavorites.exe`) used by Start with Windows, the desktop shortcut and `Start-QuickFavorites.bat`, which removes even the brief starter window. If it cannot be built, the hidden-PowerShell launch is used.
+
+### Changed
+- `-Foreground` keeps the bar in the current console for debugging. `-Detached` is still accepted but no longer keeps the bar in the console.
+
+### Notes
+- Existing installs pick this up by running the installer again (the bar then repairs its own Start-with-Windows entry on the next start).
+- If a security policy blocks unsigned executables in the user profile, delete `QuickFavorites.exe` and toggle *Start with Windows* off and on again to return to the previous launch method.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

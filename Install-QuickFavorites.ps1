@@ -45,17 +45,65 @@ $runName  = 'QuickFavoritesBar'
 $lnkPath  = Join-Path ([Environment]::GetFolderPath('Desktop')) 'QuickFavorites.lnk'
 $appFiles = 'FavoritesMenu.ps1', 'Start-QuickFavorites.bat', 'Install-QuickFavorites.ps1'
 
-# Start the installed app using a hidden Windows PowerShell process; no administrator rights required.
+# Windowless launcher: a tiny GUI-subsystem exe (compiled locally below) that starts the bar's
+# PowerShell host with no console window at all. Plain "powershell.exe -WindowStyle Hidden" can only
+# hide its console AFTER Windows created it, so with Windows Terminal as the default terminal a blank
+# window stays open and closing it ends the bar. If the launcher cannot be built, the previous
+# hidden-PowerShell launch is used instead.
+function Build-Launcher {
+    $exe = Join-Path $target 'QuickFavorites.exe'
+    $code = @'
+using System;
+using System.Diagnostics;
+using System.IO;
+
+public static class QuickFavoritesLauncher
+{
+    public static void Main()
+    {
+        string dir = AppDomain.CurrentDomain.BaseDirectory;
+        string script = Path.Combine(dir, "FavoritesMenu.ps1");
+        if (!File.Exists(script)) { return; }
+        string ps = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
+        ProcessStartInfo psi = new ProcessStartInfo(ps,
+            "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -STA -File \"" + script + "\"");
+        psi.UseShellExecute = false;
+        psi.CreateNoWindow = true;
+        psi.EnvironmentVariables["QF_WINDOWLESS"] = "1";
+        psi.WorkingDirectory = dir;
+        Process.Start(psi);
+    }
+}
+'@
+    try {
+        if (Test-Path -LiteralPath $exe) { Remove-Item -LiteralPath $exe -Force -ErrorAction Stop }
+        Add-Type -TypeDefinition $code -OutputAssembly $exe -OutputType WindowsApplication -ReferencedAssemblies 'System' -ErrorAction Stop
+        return (Test-Path -LiteralPath $exe)
+    } catch {
+        Write-Host ('Note: the windowless launcher could not be built (' + $_.Exception.Message + '). Using the standard hidden launch instead.') -ForegroundColor Yellow
+        return $false
+    }
+}
+
+# Start the installed app without administrator rights: via the windowless launcher when it exists,
+# otherwise through a hidden Windows PowerShell process.
 function Get-StartupCommand {
+    $launcher = Join-Path $target 'QuickFavorites.exe'
+    if (Test-Path -LiteralPath $launcher) { return ('"{0}"' -f $launcher) }
     $file = Join-Path $target 'FavoritesMenu.ps1'
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    return ('"{0}" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{1}" -Detached' -f $ps, $file)
+    return ('"{0}" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{1}"' -f $ps, $file)
 }
 
 function Start-Bar {
+    $launcher = Join-Path $target 'QuickFavorites.exe'
+    if (Test-Path -LiteralPath $launcher) {
+        Start-Process -FilePath $launcher -WorkingDirectory $target
+        return
+    }
     $file = Join-Path $target 'FavoritesMenu.ps1'
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $psArgs = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{0}" -Detached' -f $file
+    $psArgs = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{0}"' -f $file
     Start-Process -FilePath $ps -ArgumentList $psArgs -WindowStyle Hidden
 }
 
@@ -209,6 +257,9 @@ function Install-App {
         }
     }
     Get-ChildItem -LiteralPath $target -File | Unblock-File -ErrorAction SilentlyContinue
+    if (Build-Launcher) {
+        Write-Host 'Windowless launcher built (no console window at sign-in).' -ForegroundColor Green
+    }
     New-Item -Path $installKey -Force | Out-Null
     Set-ItemProperty -Path $installKey -Name 'InstallPath' -Value $target -Type String
     Write-Host 'Program files installed (existing favorites and settings were not touched).' -ForegroundColor Green
@@ -230,7 +281,9 @@ function Install-App {
     $createShortcut = if ($Quiet) { $shortcutExists } else { Read-YesNo 'Create a desktop shortcut to start QuickFavorites?' $true }
     if ($createShortcut) {
         # Recreate the shortcut during interactive installs/updates so stale targets are repaired.
-        New-Shortcut -Path $lnkPath -Target (Join-Path $target 'Start-QuickFavorites.bat') `
+        $launcherExe = Join-Path $target 'QuickFavorites.exe'
+        $shortcutTarget = if (Test-Path -LiteralPath $launcherExe) { $launcherExe } else { Join-Path $target 'Start-QuickFavorites.bat' }
+        New-Shortcut -Path $lnkPath -Target $shortcutTarget `
                      -WorkingDirectory $target -WindowStyle 7 -Description 'Start QuickFavorites'
         Write-Host $(if ($shortcutExists) { 'Desktop shortcut repaired/updated.' } else { 'Desktop shortcut created.' }) -ForegroundColor Green
     }

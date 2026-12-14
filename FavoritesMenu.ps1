@@ -12,16 +12,26 @@
     Right-click the bar for: Open folder, Lock position, Reset position, Start with Windows, Exit.
 #>
 
-param([switch]$Detached)
+param([switch]$Detached, [switch]$Foreground)
 
-# Relaunch in its own hidden process, so closing the console it was started from does not
-# close the bar. Use -Detached to run in the current console instead (handy for debugging:
-# warnings and errors then stay visible).
-if (-not $Detached -and $PSCommandPath) {
+# Always run the bar in its own process that has NO console window. When Windows Terminal is the
+# default terminal, "powershell.exe -WindowStyle Hidden" cannot hide the window it is started in,
+# so a blank terminal stays open and closing it would close the bar. Whatever launches this script
+# (Windows startup entry, shortcut, .bat, Win+R) therefore only acts as a short-lived starter: it
+# starts a windowless copy (CREATE_NO_WINDOW) and exits, which also closes its own window.
+# -Foreground keeps the bar in the current console (handy for debugging: warnings stay visible).
+# -Detached is accepted only so older shortcuts and startup entries keep working.
+if (-not $Foreground -and $env:QF_WINDOWLESS -ne '1' -and $PSCommandPath) {
     try {
-        $relaunch = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{0}" -Detached' -f $PSCommandPath
-        $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        Start-Process -FilePath $ps -ArgumentList $relaunch -WindowStyle Hidden -ErrorAction Stop
+        $ps  = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName         = $ps
+        $psi.Arguments        = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -STA -File "{0}"' -f $PSCommandPath
+        $psi.UseShellExecute  = $false
+        $psi.CreateNoWindow   = $true
+        $psi.WorkingDirectory = Split-Path -Parent $PSCommandPath
+        $psi.EnvironmentVariables['QF_WINDOWLESS'] = '1'
+        [void][System.Diagnostics.Process]::Start($psi)
         return
     } catch { }   # if the relaunch fails, simply continue in this process
 }
@@ -263,8 +273,12 @@ $skipAttr     = [System.IO.FileAttributes]'Hidden,System'   # hides desktop.ini,
 # Reliable per-user sign-in command. Run-key launches PowerShell hidden directly;
 # avoiding conhost --headless here prevents startup failures on some Windows 11 builds.
 function Get-StartupCommand {
+    # Prefer the windowless launcher built by the installer (no console window, so nothing to close
+    # by accident); fall back to a hidden PowerShell process when it is not present.
+    $launcher = Join-Path (Split-Path -Parent $scriptPath) 'QuickFavorites.exe'
+    if (Test-Path -LiteralPath $launcher) { return ('"{0}"' -f $launcher) }
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    return ('"{0}" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{1}" -Detached' -f $ps, $scriptPath)
+    return ('"{0}" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "{1}"' -f $ps, $scriptPath)
 }
 
 $script:settings = @{ Left = $null; Top = $null; OffsetX = 15; OffsetBottom = 0; HomeDeviceName = ''; HomeWidth = 0; HomeHeight = 0; Locked = $false; MenuPath = $defaultRoot }

@@ -10,5 +10,10 @@ if not exist "%~dp0FavoritesMenu.ps1" (
     pause
     exit /b 1
 )
+rem Preferred: the windowless launcher built by the installer (no console window at all).
+if exist "%~dp0QuickFavorites.exe" (
+    start "" "%~dp0QuickFavorites.exe"
+    exit /b 0
+)
 start "" powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "%~dp0FavoritesMenu.ps1"
 exit /b 0
