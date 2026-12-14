@@ -1,5 +1,5 @@
 #define MyAppName "QuickFavorites"
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.2.1"
 #define MyAppPublisher "Ajay Naik"
 #define MyAppURL "https://github.com/ajay19886/QuickFavorites"
 
@@ -41,4 +41,6 @@ Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile
 ; Remove startup registration and Desktop shortcut without deleting user favorites/settings.
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Install-QuickFavorites.ps1"" -Uninstall -Quiet"; Flags: runhidden waituntilterminated; RunOnceId: "QuickFavoritesCleanup"
 
-; No UninstallDelete section: user-created Menu contents and settings are deliberately preserved.
+[UninstallDelete]
+; Only the compiled launcher is removed; user-created Menu contents and settings are deliberately preserved.
+Type: files; Name: "{app}\QuickFavorites.exe"

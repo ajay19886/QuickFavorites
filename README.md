@@ -62,7 +62,7 @@ To start it again after you choose **Exit**, use the desktop shortcut or double-
 1. Download `FavoritesMenu.ps1` and `Start-QuickFavorites.bat` into the same folder and unblock both (right-click > Properties > Unblock).
 2. Double-click `Start-QuickFavorites.bat`.
 
-Or press **Win + R**, paste this, and press Enter. Add `-Detached` at the end to run in the current console and see warnings while troubleshooting:
+Or press **Win + R**, paste this, and press Enter. Add `-Foreground` at the end to run in the current console and see warnings while troubleshooting:
 
 ```
 powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "%USERPROFILE%\QuickFavorites\FavoritesMenu.ps1"
@@ -70,7 +70,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File
 
 </details>
 
-The script starts itself in a separate hidden process, so closing any window you launched it from does not close the bar.
+The script always starts itself again in a separate process that has no window at all (and then exits), so no terminal window stays open and closing any window you launched it from does not close the bar.
+
+When installed with `Install-QuickFavorites.ps1` (or the Setup program), a small windowless launcher `QuickFavorites.exe` is built next to the script. Start with Windows, the desktop shortcut and `Start-QuickFavorites.bat` use it so no PowerShell/terminal window appears at sign-in. If it cannot be built, the previous hidden-PowerShell launch is used automatically.
 
 `-ExecutionPolicy Bypass` applies to that one PowerShell process only. It does not change your machine's policy and does not grant admin rights.
 
